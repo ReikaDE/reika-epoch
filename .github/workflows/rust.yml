@@ -30,6 +30,10 @@ jobs:
             wayland libxkbcommon libinput mesa libdrm seatd systemd-libs ${{ inputs.system-packages }}
           rustup default stable
           rustup component add rustfmt clippy
+          # X servers need this folder for their sockets. On a real system,
+          # systemd makes it at startup. Here, pacman's hook only does if a
+          # package with such settings is installed or upgraded.
+          install -d -m 1777 /tmp/.X11-unix
       - name: Rust version
         id: rust
         run: echo "version=$(rustc --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
