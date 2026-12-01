@@ -15,6 +15,14 @@ jobs:
   check:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
+    env:
+      # The runner's disk is small, and every integration test is a whole
+      # program: with the defaults, reika-comp needs 12 GB, and 4 GB with
+      # these. (A full disk shows up as "ld terminated with signal 7".)
+      # Backtraces still have files and lines. Nothing here is built twice,
+      # so incremental files would only take space.
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
     steps:
       - name: System packages
         run: |
@@ -22,6 +30,9 @@ jobs:
             wayland libxkbcommon libinput mesa libdrm seatd systemd-libs ${{ inputs.system-packages }}
           rustup default stable
           rustup component add rustfmt clippy
+      - name: Rust version
+        id: rust
+        run: echo "version=$(rustc --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
         with:
@@ -33,7 +44,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: cargo-${{ hashFiles('Cargo.lock') }}
+          # A cache is never replaced, so what a build depends on is in its
+          # name. Change the number with the settings above.
+          key: cargo-2-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy
@@ -44,3 +57,6 @@ jobs:
         run: |
           mkdir -p /tmp/root && ln -s "$GITHUB_WORKSPACE" "/tmp/root/${GITHUB_REPOSITORY#*/}"
           .reika-epoch/scripts/check-pins.sh /tmp/root
+      - name: Disk space
+        if: always()
+        run: df -h . && du -sh target || true
