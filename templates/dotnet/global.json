@@ -2,5 +2,8 @@
   "sdk": {
     "version": "@DOTNET_SDK@",
     "rollForward": "latestFeature"
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
   }
 }

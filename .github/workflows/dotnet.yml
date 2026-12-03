@@ -3,7 +3,8 @@
 #
 # Reusable workflow for .NET components: builds ReikaDE.Avalonia.Wayland at
 # the pinned fork revision into a local feed, then builds with warnings
-# (including trimming and AOT warnings) as errors, tests, and checks pins.
+# (including trimming and AOT warnings) as errors, tests, publishes the
+# component's programs with NativeAOT (`just aot`), and checks pins.
 name: .NET
 on:
   workflow_call:
@@ -17,7 +18,7 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
     steps:
       - name: System packages
-        run: pacman -Syu --noconfirm --needed git just dotnet-sdk
+        run: pacman -Syu --noconfirm --needed git just dotnet-sdk clang lld
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
         with:
@@ -44,7 +45,9 @@ jobs:
       - name: Build
         run: dotnet build -c Release -nologo -p:TreatWarningsAsErrors=true
       - name: Tests
-        run: dotnet test -c Release -nologo --no-build
+        run: dotnet test -c Release --no-build
+      - name: NativeAOT
+        run: just aot
       - name: Pins
         run: |
           mkdir -p /tmp/root && ln -s "$GITHUB_WORKSPACE" "/tmp/root/${GITHUB_REPOSITORY#*/}"
