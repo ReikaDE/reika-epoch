@@ -1,0 +1,5 @@
+[look]
+corner = { radius = 0 }
+
+[panel.applets.clock]
+seconds = true

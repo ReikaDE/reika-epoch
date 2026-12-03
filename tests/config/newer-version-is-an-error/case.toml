@@ -1,0 +1,7 @@
+description = "A file written for a newer settings version is an error: none of the settings are used."
+version = 2
+free-tables = ["keys"]
+layers = ["system.toml", "user.toml"]
+
+[error]
+layer = "user.toml"

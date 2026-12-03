@@ -1,0 +1,5 @@
+[panel.applets.battery]
+warn-at = 10
+
+[panel]
+width = 3

@@ -1,0 +1,20 @@
+description = "Keys the defaults do not have are warnings, by dotted path, at any depth; the values are still merged. Keys inside free tables are not."
+version = 2
+free-tables = ["keys"]
+layers = ["user.toml"]
+expected = "expected.toml"
+
+[[warnings]]
+kind = "unknown-key"
+layer = "user.toml"
+key = "colour"
+
+[[warnings]]
+kind = "unknown-key"
+layer = "user.toml"
+key = "look.colour"
+
+[[warnings]]
+kind = "unknown-key"
+layer = "user.toml"
+key = "extra"

@@ -1,0 +1,10 @@
+description = "A file written for an older settings version is a warning; it is still used."
+version = 2
+free-tables = ["keys"]
+layers = ["user.toml"]
+expected = "expected.toml"
+
+[[warnings]]
+kind = "old-version"
+layer = "user.toml"
+version = 1

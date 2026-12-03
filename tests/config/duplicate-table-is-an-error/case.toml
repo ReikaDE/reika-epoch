@@ -1,0 +1,8 @@
+description = "A [table] defined twice is an error at the second definition."
+version = 2
+free-tables = ["keys"]
+layers = ["user.toml"]
+
+[error]
+layer = "user.toml"
+line = 4

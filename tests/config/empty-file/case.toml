@@ -1,0 +1,5 @@
+description = "An empty file (or one with only comments) changes nothing."
+version = 2
+free-tables = ["keys"]
+layers = ["user.toml"]
+expected = "expected.toml"

@@ -1,0 +1,5 @@
+look.theme = "night"
+
+[keys]
+"Alt+F4" = "none"
+"Meta+Q" = "close"

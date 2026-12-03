@@ -1,0 +1,8 @@
+description = "An error in the built-in defaults names them (\"defaults\")."
+version = 1
+free-tables = ["keys"]
+layers = []
+
+[error]
+layer = "defaults"
+line = 4

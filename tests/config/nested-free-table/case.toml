@@ -1,0 +1,10 @@
+description = "A free table can be nested; its path is dotted. Keys below it are never warnings."
+version = 2
+free-tables = ["keys", "panel.applets"]
+layers = ["user.toml"]
+expected = "expected.toml"
+
+[[warnings]]
+kind = "unknown-key"
+layer = "user.toml"
+key = "panel.width"

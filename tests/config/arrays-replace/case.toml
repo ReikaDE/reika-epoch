@@ -1,0 +1,5 @@
+description = "Arrays replace the array below, arrays of tables included; they are never merged."
+version = 2
+free-tables = ["keys"]
+layers = ["user.toml"]
+expected = "expected.toml"

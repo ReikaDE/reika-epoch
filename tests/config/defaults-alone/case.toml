@@ -1,0 +1,5 @@
+description = "No layers: the settings are the built-in defaults, with no warnings."
+version = 2
+free-tables = ["keys"]
+layers = []
+expected = "expected.toml"

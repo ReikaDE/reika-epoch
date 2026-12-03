@@ -1,0 +1,9 @@
+[look]
+buttons = ["close"]
+
+[[rules]]
+app-id = "firefox"
+desktop = 2
+
+[[rules]]
+app-id = "steam"

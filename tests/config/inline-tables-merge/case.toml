@@ -1,0 +1,10 @@
+description = "Inline tables are tables: they merge key by key, like [table] sections, at any depth."
+version = 2
+free-tables = ["keys"]
+layers = ["user.toml"]
+expected = "expected.toml"
+
+[[warnings]]
+kind = "unknown-key"
+layer = "user.toml"
+key = "panel.applets.clock.seconds"

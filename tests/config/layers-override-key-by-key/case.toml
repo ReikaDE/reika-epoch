@@ -1,0 +1,5 @@
+description = "Each layer overrides the ones below it key by key; a missing file is skipped. Dotted keys are tables."
+version = 2
+free-tables = ["keys"]
+layers = ["system.toml", "missing.toml", "user.toml"]
+expected = "expected.toml"

@@ -1,0 +1,5 @@
+description = "A file that names the current version is not a warning."
+version = 2
+free-tables = ["keys"]
+layers = ["user.toml"]
+expected = "expected.toml"

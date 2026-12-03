@@ -1,0 +1,5 @@
+description = "A value that is not a table replaces a table below it (and the other way round), with no warning."
+version = 2
+free-tables = ["keys"]
+layers = ["user.toml"]
+expected = "expected.toml"

@@ -18,6 +18,13 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 ReikaDE contributors"
 SPDX-License-Identifier = "MIT"
 
+# Shared test data: TOML files, some deliberately invalid.
+[[annotations]]
+path = "tests/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 ReikaDE contributors"
+SPDX-License-Identifier = "MIT"
+
 [[annotations]]
 path = "components.list"
 SPDX-FileCopyrightText = "2026 ReikaDE contributors"

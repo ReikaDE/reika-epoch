@@ -1,0 +1,8 @@
+description = "A syntax error names the layer and its line."
+version = 2
+free-tables = ["keys"]
+layers = ["user.toml"]
+
+[error]
+layer = "user.toml"
+line = 3

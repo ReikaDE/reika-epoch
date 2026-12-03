@@ -1,0 +1,4 @@
+look = "plain"
+
+[keys]
+"Alt+Tab" = { action = "switch", reverse = false }

@@ -1,0 +1,18 @@
+# Built-in defaults of a made-up component.
+version = 2
+rules = []
+
+[look]
+theme = "night"
+gap = 8
+buttons = ["minimize", "maximize", "close"]
+corner = { radius = 4, shape = "chamfer" }
+
+[keys]
+"Alt+Tab" = "switch"
+"Alt+F4" = "close"
+
+[panel]
+height = 52
+[panel.applets]
+clock = { format = "%H:%M" }

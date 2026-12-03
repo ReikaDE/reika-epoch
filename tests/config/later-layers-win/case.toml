@@ -1,0 +1,5 @@
+description = "With three layers setting the same key, the last one wins."
+version = 2
+free-tables = ["keys"]
+layers = ["a.toml", "b.toml", "c.toml"]
+expected = "expected.toml"

@@ -1,0 +1,13 @@
+# Built-in defaults of a made-up component.
+version = 2
+look = "plain"
+rules = []
+
+[keys]
+"Alt+Tab" = { action = "switch", reverse = false }
+"Alt+F4" = "close"
+
+[panel]
+height = 44
+[panel.applets]
+clock = { format = "%H:%M" }

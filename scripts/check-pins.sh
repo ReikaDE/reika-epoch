@@ -5,7 +5,7 @@
 # Compares each checked-out component with pins.env:
 # - Rust: every smithay source in Cargo.lock is ReikaDE/smithay at SMITHAY_REV.
 # - .NET: Directory.Packages.props uses AVALONIA_VERSION, AVALONIA_WAYLAND_VERSION,
-#   NWAYLAND_VERSION, and TMDS_DBUS_VERSION.
+#   NWAYLAND_VERSION, TMDS_DBUS_VERSION, TOMLYN_VERSION, and LINGUINI_VERSION.
 # - Forks: reports when the local fork branch differs from the pin.
 # Usage: check-pins.sh ROOT
 set -eu
@@ -38,7 +38,8 @@ prop_version() { # file package
       props=$dir/Directory.Packages.props
       [ -f "$props" ] || continue
       for pair in "Avalonia $AVALONIA_VERSION" "ReikaDE.Avalonia.Wayland $AVALONIA_WAYLAND_VERSION" \
-                  "NWayland $NWAYLAND_VERSION" "Tmds.DBus.Protocol $TMDS_DBUS_VERSION"; do
+                  "NWayland $NWAYLAND_VERSION" "Tmds.DBus.Protocol $TMDS_DBUS_VERSION" \
+                  "Tomlyn $TOMLYN_VERSION" "Linguini.Bundle $LINGUINI_VERSION"; do
         package=${pair% *} want=${pair#* }
         v=$(prop_version "$props" "$package")
         [ -z "$v" ] || [ "$v" = "$want" ] || bad "$name" "$package $v, expected $want"

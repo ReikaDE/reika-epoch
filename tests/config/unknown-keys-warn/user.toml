@@ -1,0 +1,10 @@
+colour = "red"
+
+[look]
+colour = "blue"
+
+[keys]
+"Meta+X" = "close"
+
+[extra]
+a = 1
