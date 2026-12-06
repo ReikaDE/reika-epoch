@@ -18,8 +18,11 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
     steps:
       - name: System packages
-        # dbus: tests start a private dbus-daemon (the tray).
-        run: pacman -Syu --noconfirm --needed git just dotnet-sdk clang lld dbus
+        # dbus: tests start a private dbus-daemon (the tray). D-Bus clients
+        # read the machine id, which the container image has none of.
+        run: |
+          pacman -Syu --noconfirm --needed git just dotnet-sdk clang lld dbus
+          dbus-uuidgen --ensure
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
         with:
