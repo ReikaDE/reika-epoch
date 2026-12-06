@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: MIT
 #
 # Compares each checked-out component with pins.env:
-# - Rust: every smithay source in Cargo.lock is ReikaDE/smithay at SMITHAY_REV.
+# - Rust: every smithay source in Cargo.lock is ReikaDE/smithay at SMITHAY_REV,
+#   and every reika-protocols source is PROTOCOLS_GIT at PROTOCOLS_REV.
 # - .NET: Directory.Packages.props uses AVALONIA_VERSION, AVALONIA_WAYLAND_VERSION,
 #   NWAYLAND_VERSION, TMDS_DBUS_VERSION, TOMLYN_VERSION, and LINGUINI_VERSION.
 # - Forks: reports when the local fork branch differs from the pin.
@@ -31,6 +32,13 @@ prop_version() { # file package
         case $s in
           "git+$SMITHAY_GIT"*"#$SMITHAY_REV") ;;
           *) bad "$name" "smithay source $s, expected $SMITHAY_GIT at $SMITHAY_REV" ;;
+        esac
+      done
+      sources=$(grep -A2 '^name = "reika-protocols"$' "$dir/Cargo.lock" | sed -n 's/^source = "\(.*\)"$/\1/p' || true)
+      for s in $sources; do
+        case $s in
+          "git+$PROTOCOLS_GIT"*"#$PROTOCOLS_REV") ;;
+          *) bad "$name" "reika-protocols source $s, expected $PROTOCOLS_GIT at $PROTOCOLS_REV" ;;
         esac
       done
       ;;
