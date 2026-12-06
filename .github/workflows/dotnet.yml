@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 #
 # Reusable workflow for .NET components: builds ReikaDE.Avalonia.Wayland at
-# the pinned fork revision into a local feed, then builds with warnings
+# the pinned fork revision into a local feed, checks out reika-protocols at
+# its pinned revision (its C# bindings build from source), then builds with warnings
 # (including trimming and AOT warnings) as errors, tests, publishes the
 # component's programs with NativeAOT (`just aot`), and checks pins.
 name: .NET
@@ -15,13 +16,15 @@ jobs:
     container: archlinux:base-devel
     env:
       REIKA_FEED: ${{ github.workspace }}/.reika-feed
+      REIKA_PROTOCOLS_DIR: ${{ github.workspace }}/.reika-protocols
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
     steps:
       - name: System packages
         # dbus: tests start a private dbus-daemon (the tray). D-Bus clients
         # read the machine id, which the container image has none of.
+        # librsvg: icons draw SVG files with it (Reika.Desktop).
         run: |
-          pacman -Syu --noconfirm --needed git just dotnet-sdk clang lld dbus
+          pacman -Syu --noconfirm --needed git just dotnet-sdk clang lld dbus librsvg
           dbus-uuidgen --ensure
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
@@ -30,6 +33,11 @@ jobs:
           path: .reika-epoch
       - name: Read pins
         run: grep -v '^#' .reika-epoch/pins.env | grep . >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with:
+          repository: ReikaDE/reika-protocols
+          ref: ${{ env.PROTOCOLS_REV }}
+          path: .reika-protocols
       - uses: actions/cache@v4
         id: feed
         with:
