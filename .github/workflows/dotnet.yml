@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 #
 # Reusable workflow for .NET components: builds ReikaDE.Avalonia.Wayland at
-# the pinned fork revision into a local feed, checks out reika-protocols at
-# its pinned revision (its C# bindings build from source), then builds with warnings
+# the pinned fork revision into a local feed, checks out reika-protocols and
+# reika-toolkit at their pinned revisions (both build from source; the
+# toolkit itself uses its own checkout), then builds with warnings
 # (including trimming and AOT warnings) as errors, tests, publishes the
 # component's programs with NativeAOT (`just aot`), and checks pins.
 name: .NET
@@ -17,6 +18,7 @@ jobs:
     env:
       REIKA_FEED: ${{ github.workspace }}/.reika-feed
       REIKA_PROTOCOLS_DIR: ${{ github.workspace }}/.reika-protocols
+      REIKA_TOOLKIT_DIR: ${{ github.workspace }}/.reika-toolkit
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
     steps:
       - name: System packages
@@ -38,6 +40,12 @@ jobs:
           repository: ReikaDE/reika-protocols
           ref: ${{ env.PROTOCOLS_REV }}
           path: .reika-protocols
+      - uses: actions/checkout@v5
+        if: github.event.repository.name != 'reika-toolkit'
+        with:
+          repository: ReikaDE/reika-toolkit
+          ref: ${{ env.TOOLKIT_REV }}
+          path: .reika-toolkit
       - uses: actions/cache@v4
         id: feed
         with:
