@@ -5,6 +5,7 @@
 # Repositories are checked out next to reika-epoch (see README.md).
 reika-comp               rust    GPL-3.0-or-later  1
 reika-protocols          dotnet  MIT               1
+reika-config             rust    MIT               2
 reika-toolkit            dotnet  MIT               1
 reika-theme              assets  MIT               1
 reika-fonts              assets  MIT               1

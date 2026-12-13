@@ -2,7 +2,7 @@
 
 Every Reika component reads its settings the same way: built-in defaults,
 then the system file, then the user's, merged key by key. The Rust crate
-(`reika-config`, in `reika-comp`) and the C# library (`Reika.Config`, in
+(`reika-config`) and the C# library (`Reika.Config`, in
 `reika-toolkit`) both run these cases, so the two cannot disagree. CI checks
 out this repository as `.reika-epoch`; locally the tests find the
 `reika-epoch` checkout beside theirs, or `REIKA_EPOCH`.
