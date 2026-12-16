@@ -7,15 +7,20 @@
 # component's packaging/arch/check-installed.sh, which checks the installed
 # files and starts what was installed. The packages are kept as an artifact.
 #
-# Other Reika packages that a PKGBUILD depends on are not installed: some
-# of their repositories are private, so a job cannot build them. Each
-# check-installed.sh says what it skips without them.
+# Other Reika packages that a PKGBUILD depends on are installed only if
+# named in reika-packages: those are built first, from their own
+# PKGBUILDs at their repositories' main branches (over https, as on a new
+# machine). Each check-installed.sh says what it skips without them.
 name: Package
 on:
   workflow_call:
     inputs:
       system-packages:
         description: Extra Arch packages the installed-package check needs (space-separated)
+        type: string
+        default: ""
+      reika-packages:
+        description: Reika's repositories whose packages the check needs, built from their main branches first (space-separated)
         type: string
         default: ""
 
@@ -44,6 +49,19 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git checkout -B main
           chown -R builder "$GITHUB_WORKSPACE"
+      - name: Reika's packages that the check needs
+        if: inputs.reika-packages != ''
+        run: |
+          mkdir /reika-packages && chown builder /reika-packages
+          for name in ${{ inputs.reika-packages }}; do
+            su builder -c "git clone --depth 1 https://github.com/ReikaDE/$name.git /home/builder/$name"
+            cd "/home/builder/$name/packaging/arch"
+            deps=$(su builder -c 'makepkg --printsrcinfo' \
+              | sed -n 's/^\s*\(make\)\?depends = //p' \
+              | sed 's/[<>=].*//' | grep -v '^reika-' | sort -u)
+            pacman -S --noconfirm --needed $deps
+            su builder -c 'makepkg --nodeps --nocheck --noconfirm && mv *.pkg.tar.zst /reika-packages/'
+          done
       - name: Build dependencies
         # From the PKGBUILD, without Reika's own packages (see above).
         run: |
@@ -60,12 +78,15 @@ jobs:
         run: namcap packaging/arch/*.pkg.tar.zst || true
       - name: Install
         run: |
-          for package in packaging/arch/*.pkg.tar.zst; do
+          shopt -s nullglob
+          packages=(packaging/arch/*.pkg.tar.zst /reika-packages/*.pkg.tar.zst)
+          for package in "${packages[@]}"; do
             deps=$(pacman -Qip "$package" | sed -n 's/^Depends On *: //p' | tr ' ' '\n' \
               | sed 's/[<>=].*//' | grep -v -e '^reika-' -e '^None$' -e '^$' | sort -u)
             [ -z "$deps" ] || pacman -S --noconfirm --needed $deps
           done
-          pacman -Udd --noconfirm packaging/arch/*.pkg.tar.zst
+          pacman -Udd --noconfirm "${packages[@]}"
+        shell: bash
       - name: Check the installed package
         run: su builder -c packaging/arch/check-installed.sh
       - uses: actions/upload-artifact@v4
