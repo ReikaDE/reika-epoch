@@ -26,7 +26,7 @@ Set `REIKA_ROOT` to use another directory.
 | `components.list` | Every component: repository, kind (`rust`, `dotnet`, `assets`, `fork`), license, phase |
 | `pins.env` | Shared versions: the Smithay fork revision, Avalonia and the Avalonia fork, NWayland, Tmds.DBus, the .NET SDK floor |
 | `templates/` | Starting files for new repositories (`common` plus one directory per kind) |
-| `.github/workflows/` | Reusable CI: `rust.yml`, `dotnet.yml`, `reuse.yml` |
+| `.github/workflows/` | Reusable CI: `rust.yml`, `dotnet.yml`, `reuse.yml`, and `package.yml` (builds the Arch package, installs it, and runs the component's `packaging/arch/check-installed.sh`) |
 | `templates/licenses/` | License texts copied into new repositories: GPL-3.0-or-later, MIT, CC-BY-NC-4.0, CC0-1.0 |
 
 ## Recipes

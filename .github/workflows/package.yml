@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2026 ReikaDE contributors
+# SPDX-License-Identifier: MIT
+#
+# Reusable workflow for components with an Arch package
+# (packaging/arch/PKGBUILD): builds the package from the commit being
+# checked, as an unprivileged user, runs namcap, installs it, and runs the
+# component's packaging/arch/check-installed.sh, which checks the installed
+# files and starts what was installed. The packages are kept as an artifact.
+#
+# Other Reika packages that a PKGBUILD depends on are not installed: some
+# of their repositories are private, so a job cannot build them. Each
+# check-installed.sh says what it skips without them.
+name: Package
+on:
+  workflow_call:
+    inputs:
+      system-packages:
+        description: Extra Arch packages the installed-package check needs (space-separated)
+        type: string
+        default: ""
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - name: System packages
+        run: |
+          pacman -Syu --noconfirm --needed git just namcap sudo ${{ inputs.system-packages }}
+          # X servers need this folder for their sockets (see rust.yml).
+          install -d -m 1777 /tmp/.X11-unix
+      - uses: actions/checkout@v5
+        with:
+          # pkgver() counts the commits.
+          fetch-depth: 0
+      - name: The builder
+        # makepkg does not run as root. REIKA_SRC clones this checkout, so
+        # it needs a branch at the commit being checked.
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git checkout -B main
+          chown -R builder "$GITHUB_WORKSPACE"
+      - name: Build dependencies
+        # From the PKGBUILD, without Reika's own packages (see above).
+        run: |
+          cd packaging/arch
+          deps=$(su builder -c 'makepkg --printsrcinfo' \
+            | sed -n 's/^\s*\(make\|check\)\?depends = //p' \
+            | sed 's/[<>=].*//' | grep -v '^reika-' | sort -u)
+          pacman -S --noconfirm --needed $deps
+      - name: Build
+        run: su builder -c "cd packaging/arch && REIKA_SRC='$GITHUB_WORKSPACE' makepkg --nodeps --noconfirm"
+      - name: namcap
+        # Listed, not failing: namcap does not see libraries that are
+        # loaded while a program runs.
+        run: namcap packaging/arch/*.pkg.tar.zst || true
+      - name: Install
+        run: |
+          for package in packaging/arch/*.pkg.tar.zst; do
+            deps=$(pacman -Qip "$package" | sed -n 's/^Depends On *: //p' | tr ' ' '\n' \
+              | sed 's/[<>=].*//' | grep -v -e '^reika-' -e '^None$' -e '^$' | sort -u)
+            [ -z "$deps" ] || pacman -S --noconfirm --needed $deps
+          done
+          pacman -Udd --noconfirm packaging/arch/*.pkg.tar.zst
+      - name: Check the installed package
+        run: su builder -c packaging/arch/check-installed.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: packaging/arch/*.pkg.tar.zst
