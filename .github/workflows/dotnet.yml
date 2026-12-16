@@ -7,9 +7,18 @@
 # toolkit itself uses its own checkout), then builds with warnings
 # (including trimming and AOT warnings) as errors, tests, publishes the
 # component's programs with NativeAOT (`just aot`), and checks pins.
+#
+# With `compositor`, the tests that start programs get reika-comp (built at
+# its main branch, cached by commit, as REIKA_COMP) and fonts; without it,
+# those tests are skipped.
 name: .NET
 on:
   workflow_call:
+    inputs:
+      compositor:
+        description: Build reika-comp and install fonts for the tests that start programs on it
+        type: boolean
+        default: false
 
 jobs:
   check:
@@ -35,6 +44,29 @@ jobs:
         with:
           repository: ReikaDE/reika-epoch
           path: .reika-epoch
+      - name: The compositor's packages, and fonts
+        # Without any fonts, Avalonia cannot start. These are reika-fonts'.
+        if: inputs.compositor
+        run: |
+          pacman -S --noconfirm --needed rustup pkgconf wayland libxkbcommon libinput mesa libdrm \
+            seatd systemd-libs libdisplay-info xkeyboard-config ttf-ibm-plex noto-fonts noto-fonts-cjk
+          echo "COMP_REV=$(git ls-remote https://github.com/ReikaDE/reika-comp.git refs/heads/main | cut -f1)" >> "$GITHUB_ENV"
+          echo "REIKA_COMP=$GITHUB_WORKSPACE/.reika-comp-bin/reika-comp" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        if: inputs.compositor
+        id: comp
+        with:
+          path: .reika-comp-bin
+          key: reika-comp-${{ env.COMP_REV }}
+      - name: Build reika-comp
+        if: inputs.compositor && steps.comp.outputs.cache-hit != 'true'
+        run: |
+          rustup default stable
+          git init -q .reika-comp && cd .reika-comp
+          git fetch -q --depth 1 https://github.com/ReikaDE/reika-comp.git "$COMP_REV" && git checkout -q FETCH_HEAD
+          CARGO_INCREMENTAL=0 cargo build --release --locked
+          install -D target/release/reika-comp "$GITHUB_WORKSPACE/.reika-comp-bin/reika-comp"
+          cd .. && rm -rf .reika-comp
       - name: Read pins
         run: grep -v '^#' .reika-epoch/pins.env | grep . >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
