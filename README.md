@@ -27,6 +27,8 @@ repository:
 **No package changes anything in `/etc` or in your home folder, or enables
 a login screen.** The steps below that do are yours to take.
 
+The commands work in bash, zsh, and fish (CachyOS's default shell).
+
 **What building needs:** several GB of free space where you build (the
 .NET packages build the toolkit and the Avalonia fork, whose checkout is
 large), and the network. Do not build in a `/tmp` that is in memory.
@@ -52,7 +54,12 @@ On a system without another desktop:
 
    ```sh
    mkdir -p ~/ReikaDE && cd ~/ReikaDE
-   for name in reika-theme reika-fonts reika-comp reika-session reika-shell reika-settings; do git clone https://github.com/ReikaDE/$name.git; done
+   git clone https://github.com/ReikaDE/reika-theme.git
+   git clone https://github.com/ReikaDE/reika-fonts.git
+   git clone https://github.com/ReikaDE/reika-comp.git
+   git clone https://github.com/ReikaDE/reika-session.git
+   git clone https://github.com/ReikaDE/reika-shell.git
+   git clone https://github.com/ReikaDE/reika-settings.git
    ```
 
 3. **The packages, in this order.** Each needs the ones before it.
@@ -155,7 +162,12 @@ back before you pull:
 
 ```sh
 cd ~/ReikaDE
-for name in reika-theme reika-fonts reika-comp reika-session reika-shell reika-settings; do git -C $name restore packaging/arch/PKGBUILD && git -C $name pull; done
+git -C reika-theme restore packaging/arch/PKGBUILD && git -C reika-theme pull
+git -C reika-fonts restore packaging/arch/PKGBUILD && git -C reika-fonts pull
+git -C reika-comp restore packaging/arch/PKGBUILD && git -C reika-comp pull
+git -C reika-session restore packaging/arch/PKGBUILD && git -C reika-session pull
+git -C reika-shell restore packaging/arch/PKGBUILD && git -C reika-shell pull
+git -C reika-settings restore packaging/arch/PKGBUILD && git -C reika-settings pull
 ```
 
 Then build in the same order. A package's version counts its commits, so
