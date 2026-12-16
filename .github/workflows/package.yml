@@ -81,8 +81,10 @@ jobs:
           shopt -s nullglob
           packages=(packaging/arch/*.pkg.tar.zst /reika-packages/*.pkg.tar.zst)
           for package in "${packages[@]}"; do
+            # grep finds nothing for a package with only Reika's own
+            # dependencies (reika-theme), which pipefail would make an error.
             deps=$(pacman -Qip "$package" | sed -n 's/^Depends On *: //p' | tr ' ' '\n' \
-              | sed 's/[<>=].*//' | grep -v -e '^reika-' -e '^None$' -e '^$' | sort -u)
+              | sed 's/[<>=].*//' | { grep -v -e '^reika-' -e '^None$' -e '^$' || true; } | sort -u)
             [ -z "$deps" ] || pacman -S --noconfirm --needed $deps
           done
           pacman -Udd --noconfirm "${packages[@]}"
