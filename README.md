@@ -29,7 +29,7 @@ a login screen.** The steps below that do are yours to take.
 
 The commands work in bash, zsh, and fish (CachyOS's default shell).
 
-**What building needs:** several GB of free space where you build (the
+**What building needs:** about 15 GB of free space where you build (the
 .NET packages build the toolkit and the Avalonia fork, whose checkout is
 large), and the network. Do not build in a `/tmp` that is in memory.
 `makepkg -s` installs the rest: Rust (`cargo`), `dotnet-sdk-10.0`, `just`,
