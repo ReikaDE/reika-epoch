@@ -147,11 +147,13 @@ steps 2 and 3, log out, and choose **Reika** in the login screen.
   otherwise it can take Plasma's notifications. To use mako in Plasma as
   well, put an empty file of the same name in
   `~/.config/systemd/user/mako.service.d/`.
-- **Do not open a browser or Electron profile in Reika that you also use in
-  KDE, not even once.** With another place for its passwords, the program
-  can lose its cookies and passwords for good. `reika-session`'s README,
-  "Browsers, Electron programs, and the keyring", says what Reika checks
-  and where that ends.
+- **A browser or Electron profile that you also use in KDE** must find
+  its key in KWallet at every start, or it can lose its cookies and
+  passwords for good. Reika's menu entries and links start the listed
+  programs with `--password-store=kwallet6`, and only while the wallet is
+  open; a start from a terminal does not get it. Back up the profile and
+  the wallet first, and read `reika-session`'s README, "Browsers, Electron
+  programs, and the keyring", for what Reika checks and where that ends.
 - **If a password prompt comes up when a browser starts, do not cancel
   it.**
 
