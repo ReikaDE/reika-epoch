@@ -33,7 +33,11 @@ jobs:
     steps:
       - name: System packages
         run: |
-          pacman -Syu --noconfirm --needed git just namcap sudo ${{ inputs.system-packages }}
+          pacman -Syu --noconfirm --needed git just namcap sudo dbus ${{ inputs.system-packages }}
+          # The container image has no machine id. Once pacman upgrades
+          # systemd, there is a link to the missing file, and D-Bus clients
+          # in the packages' tests fail on it.
+          dbus-uuidgen --ensure
           # X servers need this folder for their sockets (see rust.yml).
           install -d -m 1777 /tmp/.X11-unix
       - uses: actions/checkout@v5
