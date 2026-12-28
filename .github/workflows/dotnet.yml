@@ -99,7 +99,9 @@ jobs:
       - name: Build
         run: dotnet build -c Release -nologo -p:TreatWarningsAsErrors=true
       - name: Tests
-        run: dotnet test -c Release --no-build
+        # Half as many at once as there are CPUs: tests that press keys at set
+        # times on a compositor of their own fail when it cannot keep up.
+        run: dotnet test -c Release --no-build --max-threads 0.5x
       - name: NativeAOT
         run: just aot
       - name: Pins
